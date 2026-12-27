@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import plotly.express as px
 
 st.title("ASOS Financial Analysis Dashboard")
 
@@ -176,6 +177,7 @@ st.dataframe(change_df)
 st.subheader("WACC Calculation")
 
 # Assumptions
+st.caption("⚠️ Cost of equity, cost of debt, and terminal growth are user-adjustable assumptions, not calculated from ASOS's actual market data (e.g. beta, risk-free rate). Use the sliders to see how sensitive the valuation is to these inputs.")
 cost_of_equity = st.slider(
     "Cost of Equity",
     min_value=0,
@@ -399,10 +401,30 @@ st.subheader("Net Income Trend")
 chart_data = asos_df.copy()
 chart_data["year"] = chart_data["year"].astype(str)
 
-st.line_chart(
-    chart_data.set_index("year")["net_income"],
-    height=400
+fig = px.line(
+    chart_data,
+    x="year",
+    y="net_income",
+    markers=True,
+    title="Net Income Trend"
 )
+
+fig.update_layout(
+    height=400,
+    margin=dict(l=20, r=20, t=60, b=20),
+    xaxis=dict(
+        type="category",
+        title="Financial Year",
+        showgrid=False
+    ),
+    yaxis=dict(
+        title="Net Income (£m)",
+        zeroline=True
+    )
+)
+
+st.plotly_chart(fig, use_container_width=True)
+
 st.subheader("Revenue Trend")
 
 revenue_chart_data = asos_df.copy()
